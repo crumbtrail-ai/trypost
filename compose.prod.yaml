@@ -1,16 +1,30 @@
-# TryPost — self-hosted production stack.
+# TryPost — our own deployment, built from this repository.
+#
+#   docker compose -f compose.prod.yaml up -d --build
+#
+# The keys stand in an ignored .env beside this file (APP_KEY, REVERB_APP_SECRET, PASSPORT_PRIVATE_KEY,
+# PASSPORT_PUBLIC_KEY). The networks, the AI provider, the photo library and mail are local stand-ins
+# (services "outside" and "mail"), so nothing leaves this machine.
 #
 #   1. Generate an app key:   docker compose -f compose.prod.yaml run --rm app php artisan key:generate --show
 #      Paste the value into APP_KEY below.
 #   2. Edit APP_URL and the passwords marked "change me".
 #   3. Start:                 docker compose -f compose.prod.yaml up -d
 #
-# This pulls the published image — no local build. Postgres, Redis, the queue
+# The image is built here. Postgres, Redis, the queue
 # workers, the scheduler and the WebSocket server all run for you.
 
 services:
   app:
-    image: ghcr.io/trypostit/trypost:latest
+    image: trypost:live
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: production
+      args:
+        VITE_REVERB_APP_KEY: trypost-reverb-key
+        VITE_REVERB_HOST: trypost.test
+        VITE_REVERB_PORT: "20102"
     container_name: trypost
     restart: unless-stopped
     environment:
@@ -18,8 +32,8 @@ services:
       APP_NAME: TryPost
       APP_ENV: production
       APP_DEBUG: "false"
-      APP_KEY: ""                       # <- run key:generate (see header) and paste here
-      APP_URL: http://localhost:8000    # <- your public URL, e.g. https://post.yourdomain.com
+      APP_KEY: ${APP_KEY}                       # <- run key:generate (see header) and paste here
+      APP_URL: http://trypost.test:20101    # <- your public URL, e.g. https://post.yourdomain.com
       SELF_HOSTED: "true"
       TRYPOST_TARGET: production
 
@@ -45,7 +59,7 @@ services:
       # VITE_REVERB_PORT=443 VITE_REVERB_SCHEME=https.
       REVERB_APP_ID: "1001"
       REVERB_APP_KEY: trypost-reverb-key           # must match the key baked into the published image
-      REVERB_APP_SECRET: change-me-reverb-secret   # <- change me
+      REVERB_APP_SECRET: ${REVERB_APP_SECRET}   # <- change me
       REVERB_HOST: localhost
       REVERB_PORT: "8080"
       REVERB_SCHEME: http
@@ -62,8 +76,8 @@ services:
       # PASSPORT_PRIVATE_KEY prints first, PASSPORT_PUBLIC_KEY second. Paste
       # each as a YAML block scalar, or as one line with literal \n newlines.
       # (passport:keys has no --show flag; it only writes the two files.)
-      PASSPORT_PRIVATE_KEY: ""
-      PASSPORT_PUBLIC_KEY: ""
+      PASSPORT_PRIVATE_KEY: ${PASSPORT_PRIVATE_KEY}
+      PASSPORT_PUBLIC_KEY: ${PASSPORT_PUBLIC_KEY}
 
       # ===== Storage =====
       # Default: local disk, persisted in the "storage" volume below.
@@ -101,7 +115,9 @@ services:
       # ===== Mail =====
       # Defaults to "log" (emails written to the container log). Configure SMTP
       # for real password-reset / team-invite emails.
-      MAIL_MAILER: log
+      MAIL_MAILER: smtp
+      MAIL_HOST: mail
+      MAIL_PORT: "1025"
       MAIL_FROM_ADDRESS: hello@example.com
       MAIL_FROM_NAME: TryPost
       # MAIL_MAILER: smtp
@@ -111,7 +127,46 @@ services:
       # MAIL_PASSWORD: ""
       # MAIL_SCHEME: smtp              # smtp (STARTTLS on 587) or smtps (implicit TLS on 465)
 
-      # ===== Social platforms (fill in when you connect each network) =====
+      # ===== Social platforms: the stand-ins of the "outside" service =====
+      TRYPOST_ALLOW_PRIVATE_NETWORK: "true"
+      BLUESKY_DEFAULT_SERVICE: http://bluesky.outside
+      BLUESKY_PUBLIC_APPVIEW: http://bluesky.outside
+      BLUESKY_VIDEO_SERVICE: http://bluesky.outside
+      BLUESKY_PLC_DIRECTORY: http://bluesky.outside
+      MASTODON_DEFAULT_INSTANCE: http://mastodon.outside
+      THREADS_CLIENT_ID: "4400110022"
+      THREADS_CLIENT_SECRET: threads-stand-in
+      THREADS_CLIENT_REDIRECT: http://trypost.test:20101/accounts/threads/callback
+      THREADS_GRAPH_API: http://threads.outside/v1.0
+      THREADS_AUTH_API: http://threads.outside
+      THREADS_OAUTH_URL: http://threads.outside
+      LINKEDIN_CLIENT_ID: linkedin-stand-in
+      LINKEDIN_CLIENT_SECRET: linkedin-stand-in
+      LINKEDIN_CLIENT_REDIRECT: http://trypost.test:20101/accounts/linkedin/callback
+      LINKEDIN_API: http://linkedin.outside
+      LINKEDIN_PAGE_API: http://linkedin.outside
+      LINKEDIN_OAUTH_API: http://linkedin.outside
+      FACEBOOK_CLIENT_ID: facebook-stand-in
+      FACEBOOK_CLIENT_SECRET: facebook-stand-in
+      FACEBOOK_CLIENT_REDIRECT: http://trypost.test:20101/accounts/facebook/callback
+      FACEBOOK_GRAPH_API: http://facebook.outside/v27.0
+      X_CLIENT_ID: x-stand-in
+      X_CLIENT_SECRET: x-stand-in
+      X_CLIENT_REDIRECT: http://trypost.test:20101/accounts/x/callback
+      X_API: http://x.outside/2
+      FAVICON_API: http://favicons.outside
+      INBOX_BLUESKY_COMMENTS_ENABLED: "true"
+      INBOX_BLUESKY_MENTIONS_ENABLED: "true"
+      INBOX_BLUESKY_MESSAGES_ENABLED: "true"
+      # ===== AI text and photos =====
+      AI_TEXT_PROVIDER: openai-compatible
+      OPENAI_COMPATIBLE_URL: http://ai.outside/v1
+      OPENAI_COMPATIBLE_API_KEY: stand-in
+      OPENAI_COMPATIBLE_TEXT_MODEL: small-text
+      UNSPLASH_ACCESS_KEY: stand-in
+      UNSPLASH_API_URL: http://photos.outside
+      UNSPLASH_DOWNLOAD_HOSTS: photos.outside
+      GIPHY_ENABLED: "false"
       # Redirect URI in each portal: ${APP_URL}/accounts/<platform>/callback
       # LINKEDIN_CLIENT_ID: ""
       # LINKEDIN_CLIENT_SECRET: ""
@@ -137,11 +192,17 @@ services:
       # OPENROUTER_API_KEY: ""
       # ELEVENLABS_API_KEY: ""
     ports:
-      - "8000:80"     # app (nginx)
-      - "8080:8080"   # Reverb WebSocket
+      - "20101:80"     # app (nginx)
+      - "20102:8080"   # Reverb WebSocket
+    extra_hosts:
+      - "trypost.test:host-gateway"   # our public address, as seen from inside
     volumes:
       - storage:/var/www/html/storage/app
     depends_on:
+      outside:
+        condition: service_started
+      mail:
+        condition: service_started
       pgsql:
         condition: service_healthy
       redis:
@@ -176,6 +237,39 @@ services:
       timeout: 3s
       retries: 5
 
+  # The outside world: networks, AI text, photos, feeds and a webhook receiver.
+  outside:
+    image: trypost-outside:live
+    build: deploy/outside
+    container_name: trypost-outside
+    restart: unless-stopped
+    ports:
+      - "20104:80"
+    volumes:
+      - outside:/data
+    networks:
+      default:
+        aliases:
+          - bluesky.outside
+          - mastodon.outside
+          - threads.outside
+          - linkedin.outside
+          - facebook.outside
+          - x.outside
+          - ai.outside
+          - photos.outside
+          - news.outside
+          - favicons.outside
+          - hooks.outside
+
+  # Mail stays here: open port 20103 to read it.
+  mail:
+    image: axllent/mailpit:v1.27
+    container_name: trypost-mail
+    restart: unless-stopped
+    ports:
+      - "20103:8025"
+
   # Optional reverse proxy with automatic HTTPS (Let's Encrypt).
   # To serve on a domain:
   #   1. Point the domain's DNS at this host.
@@ -204,5 +298,6 @@ volumes:
   pgdata:
   redisdata:
   storage:
+  outside:
   caddy-data:
   caddy-config:
