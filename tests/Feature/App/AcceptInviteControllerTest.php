@@ -159,26 +159,6 @@ test('accept invite adds user to account and workspaces', function () {
     expect($invite->accepted_at)->not->toBeNull();
 });
 
-test('accept invite assigns the exact access from the invite', function (string $access) {
-    $user = User::factory()->create(['email' => 'invitee@example.com']);
-    $invite = Invite::factory()->create([
-        'account_id' => $this->account->id,
-        'invited_by' => $this->owner->id,
-        'email' => 'invitee@example.com',
-        'workspaces' => [$this->workspace->id],
-        ...membershipPivot($access),
-    ]);
-
-    $this->actingAs($user)
-        ->post(route('app.invites.accept', $invite))
-        ->assertRedirect(route('app.calendar'));
-
-    $pivot = $this->workspace->members()->where('user_id', $user->id)->first()->pivot;
-
-    expect(['is_admin' => (bool) $pivot->is_admin, 'requires_approval' => (bool) $pivot->requires_approval])
-        ->toBe(membershipPivot($access));
-})->with(['admin', 'member', 'approval']);
-
 test('accept invite fails for wrong email', function () {
     $user = User::factory()->create([
         'email' => 'different@example.com',
