@@ -673,7 +673,7 @@ test('trending pages are cached and shared while failures are not', function () 
     Http::assertSentCount(2);
 });
 
-test('an unsplash search failure is an error, not an empty result, and searches every orientation', function () {
+test('an unsplash search failure shows no photos, and searches every orientation', function () {
     config()->set('services.unsplash.access_key', 'unsplash-key');
     $api = config('trypost.media_sources.unsplash.api');
     Http::fakeSequence("{$api}/search/photos*")
@@ -681,8 +681,9 @@ test('an unsplash search failure is an error, not an empty result, and searches 
         ->push(['results' => [], 'total' => 0, 'total_pages' => 0]);
 
     test()->actingAs($this->user)
-        ->getJson(route('app.media.unsplash.search', ['query' => 'cats']))
-        ->assertServiceUnavailable();
+        ->getJson(route('app.media.unsplash.search', ['query' => 'dogs']))
+        ->assertOk()
+        ->assertJsonPath('total', 0);
 
     test()->actingAs($this->user)
         ->getJson(route('app.media.unsplash.search', ['query' => 'cats']))

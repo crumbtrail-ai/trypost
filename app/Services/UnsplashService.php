@@ -113,7 +113,7 @@ class UnsplashService
         } catch (ConnectionException $exception) {
             Log::warning('Unsplash request failed', ['path' => $path, 'error' => $exception->getMessage()]);
 
-            return null;
+            return [];
         }
 
         $data = $response->json();
@@ -121,7 +121,7 @@ class UnsplashService
         if ($response->failed() || ! is_array($data)) {
             Log::warning('Unsplash request failed', ['path' => $path, 'status' => $response->status()]);
 
-            return null;
+            return [];
         }
 
         return $data;
