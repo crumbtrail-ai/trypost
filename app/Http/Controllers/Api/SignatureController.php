@@ -12,6 +12,7 @@ use App\Http\Requests\Api\Signature\StoreSignatureRequest;
 use App\Http\Requests\Api\Signature\UpdateSignatureRequest;
 use App\Http\Resources\Api\SignatureResource;
 use App\Models\WorkspaceSignature;
+use App\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -21,7 +22,7 @@ class SignatureController extends Controller
 {
     public function index(Request $request): AnonymousResourceCollection
     {
-        $signatures = ListSignatures::execute($request->user()->currentWorkspace)->paginate((int) config('app.pagination.default'));
+        $signatures = ListSignatures::execute($request->user()->currentWorkspace)->paginate(Pagination::perPage());
 
         return SignatureResource::collection($signatures);
     }

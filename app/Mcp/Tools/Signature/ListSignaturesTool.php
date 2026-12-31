@@ -8,6 +8,7 @@ use App\Actions\Signature\ListSignatures;
 use App\Http\Resources\Api\SignatureResource;
 use App\Mcp\Concerns\AuthorizesMcpTool;
 use App\Models\Workspace;
+use App\Support\Pagination;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -38,7 +39,7 @@ class ListSignaturesTool extends Tool
             'page' => ['sometimes', 'integer', 'min:1'],
         ]);
 
-        $signatures = ListSignatures::execute($workspace)->paginate((int) config('app.pagination.default'), page: (int) data_get($validated, 'page', 1));
+        $signatures = ListSignatures::execute($workspace)->paginate(Pagination::perPage(), page: (int) data_get($validated, 'page', 1));
 
         return Response::structured([
             'signatures' => SignatureResource::collection($signatures->items())->resolve(),

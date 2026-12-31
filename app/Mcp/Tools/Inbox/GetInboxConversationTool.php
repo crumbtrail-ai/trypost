@@ -14,6 +14,7 @@ use App\Mcp\Concerns\AuthorizesMcpTool;
 use App\Mcp\Concerns\RegistersWithRequiredFeature;
 use App\Models\InboxConversation;
 use App\Models\Workspace;
+use App\Support\Pagination;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -59,7 +60,7 @@ class GetInboxConversationTool extends Tool
         }
 
         $threads = ListConversationThreads::execute($conversation)
-            ->paginate((int) config('app.pagination.default'), page: (int) data_get($validated, 'page', 1));
+            ->paginate(Pagination::perPage(), page: (int) data_get($validated, 'page', 1));
 
         return Response::structured([
             ...(new InboxConversationResource(ShowInboxConversation::execute($conversation)))->resolve(),

@@ -9,6 +9,7 @@ use App\Http\Resources\Api\IdeaResource;
 use App\Mcp\Concerns\AuthorizesMcpTool;
 use App\Models\Idea;
 use App\Models\Workspace;
+use App\Support\Pagination;
 use App\Support\Requests\Idea\IdeaRequestRules;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -43,7 +44,7 @@ class ListIdeasTool extends Tool
 
         $ideas = ListIdeas::query($workspace, IdeaRequestRules::filterValues($validated))
             ->with('labels')
-            ->paginate((int) config('app.pagination.default'), page: (int) data_get($validated, 'page', 1));
+            ->paginate(Pagination::perPage(), page: (int) data_get($validated, 'page', 1));
 
         return Response::structured([
             'ideas' => IdeaResource::collection($ideas->items())->resolve(),

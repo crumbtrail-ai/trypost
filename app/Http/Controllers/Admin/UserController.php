@@ -16,6 +16,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\User\IndexUserRequest;
 use App\Http\Resources\Admin\UserResource;
 use App\Models\User;
+use App\Support\Pagination;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -28,7 +29,7 @@ class UserController extends Controller
     {
         return Inertia::render('admin/users/Index', [
             'users' => Inertia::scroll(fn () => UserResource::collection(
-                ListUsers::execute($request->status(), $request->plan(), $request->validated('search'))->paginate((int) config('app.pagination.default')),
+                ListUsers::execute($request->status(), $request->plan(), $request->validated('search'))->paginate(Pagination::perPage()),
             ))->matchOn('data.id'),
             'filters' => [
                 'status' => $request->status()->value,

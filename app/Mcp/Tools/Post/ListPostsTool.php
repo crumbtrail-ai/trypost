@@ -9,6 +9,7 @@ use App\Enums\Post\Status;
 use App\Http\Resources\Api\PostResource;
 use App\Mcp\Concerns\AuthorizesMcpTool;
 use App\Models\Workspace;
+use App\Support\Pagination;
 use App\Support\RequestIds;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Validation\Rule;
@@ -66,7 +67,7 @@ class ListPostsTool extends Tool
             ->contentContains(data_get($validated, 'search'))
             ->with(['socialAccount', 'user', 'approvalRequestedBy', 'approver', 'labels'])
             ->latestScheduledFirst()
-            ->paginate((int) config('app.pagination.default'), page: (int) data_get($validated, 'page', 1));
+            ->paginate(Pagination::perPage(), page: (int) data_get($validated, 'page', 1));
 
         return Response::structured([
             'posts' => PostResource::collection($posts->items())->resolve(),

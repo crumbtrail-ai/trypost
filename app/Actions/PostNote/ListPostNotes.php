@@ -6,6 +6,7 @@ namespace App\Actions\PostNote;
 
 use App\Models\Post;
 use App\Models\PostNote;
+use App\Support\Pagination;
 use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -20,7 +21,7 @@ final class ListPostNotes
             ->with(PostNote::DISPLAY_RELATIONS)
             ->latest()
             ->latest('id')
-            ->paginate((int) config('app.pagination.default'), page: $page);
+            ->paginate(Pagination::perPage(), page: $page);
     }
 
     /**
@@ -37,6 +38,6 @@ final class ListPostNotes
             ->with(PostNote::DISPLAY_RELATIONS)
             ->latest()
             ->latest('id')
-            ->cursorPaginate((int) config('app.pagination.default'), cursorName: $cursorName);
+            ->cursorPaginate(Pagination::perPage(), cursorName: $cursorName);
     }
 }

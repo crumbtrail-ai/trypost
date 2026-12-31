@@ -11,6 +11,7 @@ use App\Mcp\Attributes\RequiresFeature;
 use App\Mcp\Concerns\AuthorizesMcpTool;
 use App\Mcp\Concerns\RegistersWithRequiredFeature;
 use App\Models\Workspace;
+use App\Support\Pagination;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Str;
 use Laravel\Mcp\Request;
@@ -46,7 +47,7 @@ class ListInboxCannedResponsesTool extends Tool
         ]);
 
         $cannedResponses = ListInboxCannedResponses::execute($workspace, Str::trim((string) data_get($validated, 'search')))
-            ->paginate((int) config('app.pagination.default'), page: (int) data_get($validated, 'page', 1));
+            ->paginate(Pagination::perPage(), page: (int) data_get($validated, 'page', 1));
 
         return Response::structured([
             'canned_responses' => InboxCannedResponseResource::collection($cannedResponses->items())->resolve(),

@@ -10,6 +10,7 @@ use App\Http\Requests\Api\Inbox\IndexInboxRequest;
 use App\Http\Requests\Api\Inbox\RetryInboxMessageRequest;
 use App\Http\Resources\Api\InboxMessageResource;
 use App\Models\InboxMessage;
+use App\Support\Pagination;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class InboxMessageController extends Controller
@@ -19,7 +20,7 @@ class InboxMessageController extends Controller
         $messages = ListInboxMessages::execute(
             $request->user()->currentWorkspace,
             $request->filters(),
-        )->paginate((int) config('app.pagination.default'));
+        )->paginate(Pagination::perPage());
 
         return InboxMessageResource::collection($messages);
     }

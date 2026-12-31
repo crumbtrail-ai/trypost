@@ -8,6 +8,7 @@ use App\Http\Resources\Api\ApiKeyResource;
 use App\Mcp\Concerns\AuthorizesMcpTool;
 use App\Models\AccessToken;
 use App\Models\Workspace;
+use App\Support\Pagination;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -46,7 +47,7 @@ class ListApiKeysTool extends Tool
             ->personalAccessApiKey()
             ->latest()
             ->orderByDesc('id')
-            ->paginate((int) config('app.pagination.default'), page: (int) data_get($validated, 'page', 1));
+            ->paginate(Pagination::perPage(), page: (int) data_get($validated, 'page', 1));
 
         return Response::structured([
             'api_keys' => ApiKeyResource::collection($tokens->items())->resolve(),

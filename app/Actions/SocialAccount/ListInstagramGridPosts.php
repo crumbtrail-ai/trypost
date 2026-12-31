@@ -7,6 +7,7 @@ namespace App\Actions\SocialAccount;
 use App\Enums\PostPlatform\ContentType;
 use App\Models\Post;
 use App\Models\SocialAccount;
+use App\Support\Pagination;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
@@ -27,6 +28,6 @@ class ListInstagramGridPosts
             ->whereIn('content_type', [ContentType::InstagramFeed, ContentType::InstagramReel])
             ->orderByDesc('published_at')
             ->orderByDesc('id')
-            ->paginate((int) config('app.pagination.default'));
+            ->paginate(Pagination::perPage());
     }
 }

@@ -12,6 +12,7 @@ use App\Http\Requests\Api\Inbox\ShowInboxConversationRequest;
 use App\Http\Resources\Api\InboxConversationPageResource;
 use App\Http\Resources\Api\InboxConversationResource;
 use App\Models\InboxConversation;
+use App\Support\Pagination;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class InboxConversationController extends Controller
@@ -35,7 +36,7 @@ class InboxConversationController extends Controller
      */
     public function show(ShowInboxConversationRequest $request, InboxConversation $conversation): InboxConversationPageResource
     {
-        $threads = ListConversationThreads::execute($conversation)->paginate((int) config('app.pagination.default'));
+        $threads = ListConversationThreads::execute($conversation)->paginate(Pagination::perPage());
 
         return new InboxConversationPageResource(ShowInboxConversation::execute($conversation), $threads);
     }

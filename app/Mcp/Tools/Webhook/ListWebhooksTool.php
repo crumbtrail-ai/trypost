@@ -8,6 +8,7 @@ use App\Http\Resources\Api\WebhookResource;
 use App\Mcp\Concerns\AuthorizesMcpTool;
 use App\Models\Webhook;
 use App\Models\Workspace;
+use App\Support\Pagination;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -42,7 +43,7 @@ class ListWebhooksTool extends Tool
             ->where('workspace_id', $workspace->id)
             ->orderByDesc('created_at')
             ->orderByDesc('id')
-            ->paginate((int) config('app.pagination.default'), page: (int) data_get($validated, 'page', 1));
+            ->paginate(Pagination::perPage(), page: (int) data_get($validated, 'page', 1));
 
         return Response::structured([
             'webhooks' => WebhookResource::collection($webhooks->items())->resolve(),

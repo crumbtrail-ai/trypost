@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Support\Pagination;
 use Closure;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
@@ -192,6 +193,6 @@ class UnsplashService
 
     private function perPage(): int
     {
-        return (int) config('app.pagination.default');
+        return Pagination::perPage();
     }
 }

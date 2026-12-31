@@ -14,6 +14,7 @@ use App\Http\Requests\App\Inbox\StoreInboxCannedResponseRequest;
 use App\Http\Requests\App\Inbox\UpdateInboxCannedResponseRequest;
 use App\Http\Resources\App\InboxCannedResponseResource;
 use App\Models\InboxCannedResponse;
+use App\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -29,7 +30,7 @@ class InboxCannedResponseController extends Controller
 
         return Inertia::render('app/canned-responses/Index', [
             'cannedResponses' => Inertia::scroll(fn () => InboxCannedResponseResource::collection(
-                ListInboxCannedResponses::execute($workspace, $search)->paginate((int) config('app.pagination.default'))
+                ListInboxCannedResponses::execute($workspace, $search)->paginate(Pagination::perPage())
             ))->matchOn('data.id'),
             'hasData' => $workspace->inboxCannedResponses()->exists(),
             'filters' => [

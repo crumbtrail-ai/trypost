@@ -17,6 +17,7 @@ use App\Http\Requests\Admin\Post\IndexPostRequest;
 use App\Http\Resources\Admin\FailedPostDetailResource;
 use App\Http\Resources\Admin\PublishedPostResource;
 use App\Support\Admin\PublishOutcomes;
+use App\Support\Pagination;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -31,7 +32,7 @@ class PostController extends Controller
         ['range' => $preset, 'selection' => $selection] = $presets->selection($request->validated(), $timezone);
         $bounds = ['min' => now($timezone)->subDays(IndexPostRequest::MAX_DAYS_BACK)->toDateString(), 'max' => now($timezone)->toDateString()];
         $range = $dateRange->execute($bounds, $selection);
-        $pageSize = (int) config('app.pagination.default');
+        $pageSize = Pagination::perPage();
 
         $lists = $this->tabScrollProps($request, [
             'published' => fn (): AnonymousResourceCollection => PublishedPostResource::collection(

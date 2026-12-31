@@ -7,6 +7,7 @@ namespace App\Mcp\Tools\SocialAccount;
 use App\Http\Resources\Api\SocialAccountResource;
 use App\Mcp\Concerns\AuthorizesMcpTool;
 use App\Models\Workspace;
+use App\Support\Pagination;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -39,7 +40,7 @@ class ListSocialAccountsTool extends Tool
 
         $accounts = $workspace
             ->socialAccounts()
-            ->paginate((int) config('app.pagination.default'), page: (int) data_get($validated, 'page', 1));
+            ->paginate(Pagination::perPage(), page: (int) data_get($validated, 'page', 1));
 
         return Response::structured([
             'social_accounts' => SocialAccountResource::collection($accounts->items())->resolve(),

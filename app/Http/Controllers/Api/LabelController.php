@@ -12,6 +12,7 @@ use App\Http\Requests\Api\Label\StoreLabelRequest;
 use App\Http\Requests\Api\Label\UpdateLabelRequest;
 use App\Http\Resources\Api\LabelResource;
 use App\Models\WorkspaceLabel;
+use App\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -21,7 +22,7 @@ class LabelController extends Controller
 {
     public function index(Request $request): AnonymousResourceCollection
     {
-        $labels = ListLabels::execute($request->user()->currentWorkspace)->paginate((int) config('app.pagination.default'));
+        $labels = ListLabels::execute($request->user()->currentWorkspace)->paginate(Pagination::perPage());
 
         return LabelResource::collection($labels);
     }
