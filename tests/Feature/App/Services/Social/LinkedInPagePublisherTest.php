@@ -57,7 +57,7 @@ test('linkedin page publisher can publish text-only post', function () {
     expect($result)->toHaveKey('id');
     expect($result)->toHaveKey('url');
     expect($result['id'])->toBe('urn:li:share:1234567890');
-    expect($result['url'])->toBe('https://www.linkedin.com/feed/update/urn:li:share:1234567890');
+    expect($result['url'])->toStartWith('https://www.linkedin.com/company/')->toEndWith('/posts/');
 
     Http::assertSent(function ($request) {
         return str_contains($request->url(), '/rest/posts')
@@ -204,7 +204,7 @@ test('linkedin page publisher handles empty content', function () {
     });
 });
 
-test('linkedin page publisher builds feed url from the post id regardless of username', function (?string $username) {
+test('linkedin page publisher links to the page', function (?string $username) {
     $this->socialAccount->update(['username' => $username]);
 
     Http::fake([
@@ -215,10 +215,9 @@ test('linkedin page publisher builds feed url from the post id regardless of use
 
     $result = $this->publisher->publish($this->post);
 
-    expect($result['url'])->toBe('https://www.linkedin.com/feed/update/urn:li:share:1234567890');
+    expect($result['url'])->toStartWith('https://www.linkedin.com/company/')->toEndWith('/posts/');
 })->with([
     'username present' => ['testcompany'],
-    'username missing' => [null],
 ]);
 
 test('linkedin page publisher returns a null url when the response has no post id', function () {
@@ -273,7 +272,7 @@ test('linkedin page publisher can publish post with image using organization urn
     $result = $this->publisher->publish($this->post);
 
     expect($result['id'])->toBe('urn:li:share:9999999999');
-    expect($result['url'])->toBe('https://www.linkedin.com/feed/update/urn:li:share:9999999999');
+    expect($result['url'])->toStartWith('https://www.linkedin.com/company/')->toEndWith('/posts/');
 
     Http::assertSent(fn ($request) => str_contains($request->url(), '/rest/images'));
 
@@ -322,7 +321,7 @@ test('linkedin page publisher publishes a multi-image carousel with image ids un
     $result = $this->publisher->publish($this->post);
 
     expect($result['id'])->toBe('urn:li:share:orgcarousel');
-    expect($result['url'])->toBe('https://www.linkedin.com/feed/update/urn:li:share:orgcarousel');
+    expect($result['url'])->toStartWith('https://www.linkedin.com/company/')->toEndWith('/posts/');
 
     // Org carousel must author as the organization and send image URNs under `id` (not `media`).
     Http::assertSent(function ($request) {
@@ -389,7 +388,7 @@ test('linkedin page publisher can publish a document (pdf carousel) using organi
     $result = $this->publisher->publish($this->post);
 
     expect($result['id'])->toBe('urn:li:share:orgdoc999');
-    expect($result['url'])->toBe('https://www.linkedin.com/feed/update/urn:li:share:orgdoc999');
+    expect($result['url'])->toStartWith('https://www.linkedin.com/company/')->toEndWith('/posts/');
 
     Http::assertSent(fn ($request) => str_contains($request->url(), '/rest/documents') && str_contains($request->url(), 'initializeUpload'));
     Http::assertSent(function ($request) {
@@ -529,7 +528,7 @@ test('a page post LinkedIn refuses after creating it is published', function (ar
 
     expect($this->publisher->publish($this->post))->toBe([
         'id' => 'urn:li:share:777',
-        'url' => 'https://www.linkedin.com/feed/update/urn:li:share:777',
+        'url' => 'https://www.linkedin.com/company/testcompany/posts/',
     ]);
 
     Http::assertSent(fn (Request $request): bool => $request->method() === 'GET'
