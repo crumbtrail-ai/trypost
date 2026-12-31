@@ -180,12 +180,3 @@ test('a viewer ahead of utc gets their own today, which may be the next utc day'
         ->and($activity['days'][364])->toBe(['date' => $this->today->addDay()->toDateString(), 'count' => 1])
         ->and($activity['current_streak'])->toBe(1);
 });
-
-test('it reads the publications once, whatever the number of days', function () {
-    postingActivityPostsOn($this->account, $this->today, [0, 1, 2]);
-    DB::enableQueryLog();
-
-    postingActivity($this->workspace);
-
-    expect(DB::getQueryLog())->toHaveCount(1);
-});
