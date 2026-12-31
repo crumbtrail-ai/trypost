@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use Closure;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -45,15 +46,105 @@ final class CrumbtrailIdentity
         self::$request = $recorded || $replayed ? $id : null;
         if ($replayed && $request->hasHeader('X-Crumbtrail-Run-As') && hash_equals(self::key(), (string) $request->header('X-Crumbtrail-Replay-Key'))) {
             ValidateCsrfToken::except('*');   // the recorded form token belongs to a session that is not here
-            Auth::onceUsingId($request->header('X-Crumbtrail-Run-As'));
+            self::runAs((string) $request->header('X-Crumbtrail-Run-As'));
         }
+        $usual = Auth::getDefaultDriver();
         $response = $next($request);
         if (self::$request !== null && Auth::hasUser()) {
-            $response->headers->set('X-Crumbtrail-User', (string) Auth::id());
+            $response->headers->set('X-Crumbtrail-User', self::who($usual));
         }
         self::$request = null;
 
         return $response;
+    }
+
+    /**
+     * Who is signed in: the id; the guard where the route asked another than the usual one, since an admin 1 is not the user 1; and
+     * where an API key signed them in, a mark of which of their keys it was: twelve characters of a digest of its number, never
+     * anything that opens the app. `12`, `12 @admin`, `12 @api #3fa9c1d2e4b5`.
+     */
+    private static function who(string $usual): string
+    {
+        $user = Auth::user();
+        $guard = Auth::getDefaultDriver();
+        $who = (string) Auth::id();
+        try {
+            $key = self::keyNumber($user);
+        } catch (Throwable) {
+            $key = null;
+        }
+
+        return $who.($guard === $usual ? '' : " @$guard").($key === null ? '' : ' #'.self::mark($key));
+    }
+
+    private static function mark(string $key): string
+    {
+        return substr(hash('sha256', $key), 0, 12);
+    }
+
+    /** The number of the API key that signed this user in (Passport's or Sanctum's), if one did. */
+    private static function keyNumber(object $user): ?string
+    {
+        if (array_intersect(['Laravel\\Passport\\HasApiTokens', 'Laravel\\Sanctum\\HasApiTokens'], class_uses_recursive($user)) === []) {
+            return null;
+        }
+        $key = method_exists($user, 'currentAccessToken') ? $user->currentAccessToken() : $user->token();
+        $number = match (true) {
+            $key instanceof Model => $key->getKey(),
+            is_a($key, 'Laravel\\Passport\\AccessToken') => $key->oauth_access_token_id,
+            default => null,   // a session in a browser, that stands for a key
+        };
+
+        return $number === null ? null : (string) $number;
+    }
+
+    /** On a private copy only: signs in whoever `who` named, for this one request. */
+    private static function runAs(string $who): void
+    {
+        if (preg_match('/^(.+?)(?: @(\S+))?(?: #([0-9a-f]{12}))?$/D', $who, $named) !== 1) {
+            return;
+        }
+        $id = $named[1];
+        $name = ($named[2] ?? '') === '' ? Auth::getDefaultDriver() : $named[2];
+        $mark = $named[3] ?? '';
+        $provider = fn (string $guard) => config("auth.guards.$guard.provider");
+        // What the usual session says of them stays true beside a guard for the same people.
+        if ($mark === '' && in_array($provider($name), [null, $provider(Auth::getDefaultDriver())], true)) {
+            Auth::onceUsingId($id);
+        }
+        $guard = Auth::guard($name);
+        if ($mark === '' && method_exists($guard, 'onceUsingId')) {
+            $guard->onceUsingId($id);
+
+            return;
+        }
+        $users = Auth::createUserProvider($provider($name) ?? $provider(Auth::getDefaultDriver()));
+        $user = $users?->retrieveById($id);
+        if ($user === null) {
+            return;
+        }
+        $key = match (true) {
+            $mark === '' => null,
+            in_array('Laravel\\Passport\\HasApiTokens', class_uses_recursive($user), true) => self::passportKey($id, $mark),
+            in_array('Laravel\\Sanctum\\HasApiTokens', class_uses_recursive($user), true) => $user->tokens()->cursor()->first(fn ($key) => self::mark((string) $key->getKey()) === $mark),
+            default => null,
+        };
+        if ($key !== null) {
+            $user->withAccessToken($key);
+        }
+        if (method_exists($guard, 'setUser')) {
+            $guard->setUser($user);
+        }
+    }
+
+    private static function passportKey(string $id, string $mark): ?object
+    {
+        $row = \Laravel\Passport\Passport::token()->newQuery()->where('user_id', $id)->cursor()->first(fn ($key) => self::mark((string) $key->getKey()) === $mark);
+        if ($row === null || ! class_exists('Laravel\\Passport\\AccessToken')) {
+            return $row;
+        }
+
+        return new \Laravel\Passport\AccessToken(['oauth_access_token_id' => $row->getKey(), 'oauth_client_id' => $row->client_id, 'oauth_user_id' => $row->user_id, 'oauth_scopes' => $row->scopes ?? []]);
     }
 
     /** The id of the request that is served now, if the recorder or a replay gave it one. */
