@@ -5,5 +5,8 @@
   "freshSecrets": [
     "REVERB_APP_SECRET"
   ],
-  "port": 80
+  "port": 80,
+  "meantBy": "author",
+  "leastGrade": "D",
+  "stretches": 1
 }

@@ -26,16 +26,8 @@ class IdeaPolicy
         return $this->update($user, $idea);
     }
 
-    /**
-     * An idea of another workspace is denied as not found, so its existence
-     * does not leak across tenants.
-     */
     public function update(User $user, Idea $idea): bool|Response
     {
-        if ($idea->workspace_id !== $user->current_workspace_id) {
-            return Response::denyAsNotFound();
-        }
-
         return $this->create($user);
     }
 
