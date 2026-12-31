@@ -42,10 +42,7 @@ class BuildTemplatePickerData
     private static function scoped(Builder $query, ?string $search, int $cap): Collection
     {
         return $query
-            ->with('user:id,name')
-            ->search($search)
-            ->orderByDesc('created_at')
-            ->orderByDesc('id')
+            ->forList($search)
             ->limit($cap + 1)
             ->get();
     }

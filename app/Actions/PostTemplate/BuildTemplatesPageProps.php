@@ -32,8 +32,7 @@ class BuildTemplatesPageProps
             'view' => $view,
             'counts' => fn (): array => [
                 'discover' => count(TemplateLibrary::all()),
-                'team' => PostTemplate::query()->where('workspace_id', $workspace->id)->team()->count(),
-                'personal' => PostTemplate::query()->where('workspace_id', $workspace->id)->personalFor($user)->count(),
+                ...PostTemplate::tabCounts($workspace, $user),
             ],
             'filters' => [
                 'search' => $request->search(),
@@ -59,10 +58,7 @@ class BuildTemplatesPageProps
         $query = PostTemplate::query()
             ->where('workspace_id', $workspace->id)
             ->when($view === 'team', fn (Builder $builder) => $builder->team(), fn (Builder $builder) => $builder->personalFor($user))
-            ->with('user:id,name')
-            ->search($request->search())
-            ->orderByDesc('created_at')
-            ->orderByDesc('id');
+            ->forList($request->search());
 
         $props['templates'] = Inertia::scroll(fn () => PostTemplateResource::collection(
             $query->paginate((int) config('app.pagination.default'))

@@ -80,6 +80,42 @@ class PostTemplate extends Model
             ->orWhereLike('description', "%{$search}%")));
     }
 
+    /**
+     * The newest templates first, with their author: how every list shows them.
+     *
+     * @param  Builder<PostTemplate>  $query
+     * @return Builder<PostTemplate>
+     */
+    public function scopeForList(Builder $query, ?string $search): Builder
+    {
+        return $query->with('user:id,name')
+            ->search($search)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id');
+    }
+
+    /**
+     * How many templates each tab of the workspace holds for the user.
+     *
+     * @return array{team: int, personal: int}
+     */
+    public static function tabCounts(Workspace $workspace, User $user): array
+    {
+        $counts = self::query()
+            ->where('workspace_id', $workspace->id)
+            ->visibleTo($user)
+            ->toBase()
+            ->select('visibility')
+            ->selectRaw('count(*) as aggregate')
+            ->groupBy('visibility')
+            ->pluck('aggregate', 'visibility');
+
+        return [
+            'team' => (int) $counts->get(Visibility::Team->value, 0),
+            'personal' => (int) $counts->get(Visibility::Personal->value, 0),
+        ];
+    }
+
     public function isEditableBy(User $user): bool
     {
         return $this->visibility === Visibility::Team || $this->user_id === $user->id;
