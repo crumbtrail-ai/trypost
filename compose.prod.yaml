@@ -79,6 +79,8 @@ services:
       PASSPORT_PRIVATE_KEY: ${PASSPORT_PRIVATE_KEY}
       PASSPORT_PUBLIC_KEY: ${PASSPORT_PUBLIC_KEY}
 
+      LOG_CHANNEL: stderr   # the container log; storage/logs is not kept
+
       # ===== Storage =====
       # Default: local disk, persisted in the "storage" volume below.
       FILESYSTEM_DISK: public
