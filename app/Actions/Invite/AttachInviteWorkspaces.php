@@ -16,18 +16,9 @@ class AttachInviteWorkspaces
      */
     public static function execute(User $user, Invite $invite, Collection $workspaces): void
     {
+        $user->workspaces()->syncWithoutDetaching($workspaces->pluck('id')->all());
+
         foreach ($workspaces as $workspace) {
-            $alreadyMember = $workspace->members()
-                ->where('users.id', $user->id)
-                ->exists();
-
-            if (! $alreadyMember) {
-                $workspace->members()->attach($user->id, [
-                    'is_admin' => $invite->is_admin,
-                    'requires_approval' => $invite->requires_approval,
-                ]);
-            }
-
             // Accept often switches account_id while an old personal workspace is
             // still current — always land on a workspace of the invite account.
             if (! self::currentWorkspaceBelongsToAccount($user)) {
