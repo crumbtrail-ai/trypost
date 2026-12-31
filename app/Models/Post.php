@@ -594,9 +594,19 @@ class Post extends Model
      */
     public function scopeMatchingLabelFilter(Builder $query, array $labelIds, bool $untagged = false): Builder
     {
-        return $query->when($labelIds !== [] || $untagged, fn (Builder $filtered): Builder => $filtered->where(fn (Builder $inner): Builder => $inner
-            ->when($labelIds !== [], fn (Builder $any): Builder => $any->whereHas('labels', fn (Builder $labels): Builder => $labels->whereIn('workspace_labels.id', $labelIds)))
-            ->when($untagged, fn (Builder $none): Builder => $none->orWhereDoesntHave('labels'))));
+        if ($labelIds === [] && ! $untagged) {
+            return $query;
+        }
+
+        if ($query->getQuery()->columns === null) {
+            $query->select('posts.*');
+        }
+
+        return $query
+            ->leftJoin('post_workspace_label', 'post_workspace_label.post_id', '=', 'posts.id')
+            ->where(fn (Builder $inner): Builder => $inner
+                ->when($labelIds !== [], fn (Builder $any): Builder => $any->whereIn('post_workspace_label.workspace_label_id', $labelIds))
+                ->when($untagged, fn (Builder $none): Builder => $none->orWhereNull('post_workspace_label.workspace_label_id')));
     }
 
     public function scopeWithStatus(Builder $query, ?PostStatus $status): Builder
