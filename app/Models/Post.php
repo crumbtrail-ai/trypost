@@ -288,7 +288,7 @@ class Post extends Model
 
     public function scopeDue(Builder $query): Builder
     {
-        return $query->scheduled()->where('scheduled_at', '<=', now())->notHeldByBlock();
+        return $query->scheduled()->where('scheduled_at', '<', now()->startOfMinute())->notHeldByBlock();
     }
 
     public function scopeLatestFailureFirst(Builder $query): Builder
