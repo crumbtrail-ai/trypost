@@ -31,6 +31,7 @@ class PostTemplateResource extends JsonResource
             'can_edit' => $user !== null && $this->isEditableBy($user),
             'can_change_visibility' => $user !== null && $this->user_id === $user->id,
             'created_at' => $this->created_at?->toISOString(),
+            'updated_at' => $this->updated_at?->toISOString(),
         ];
     }
 }

@@ -61,8 +61,8 @@ class BuildTemplatesPageProps
             ->when($view === 'team', fn (Builder $builder) => $builder->team(), fn (Builder $builder) => $builder->personalFor($user))
             ->with('user:id,name')
             ->search($request->search())
-            ->orderByDesc('created_at')
-            ->orderByDesc('id');
+            ->orderBy('title')
+            ->orderBy('id');
 
         $props['templates'] = Inertia::scroll(fn () => PostTemplateResource::collection(
             $query->paginate((int) config('app.pagination.default'))
