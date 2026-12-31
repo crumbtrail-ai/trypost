@@ -143,7 +143,8 @@ RUN mkdir -p storage/framework/cache/data \
 RUN composer dump-autoload --no-scripts --optimize \
     && php artisan wayfinder:generate --with-form \
     && npm ci --no-audit --no-fund \
-    && npm run build
+    && npm run build \
+    && rm -rf node_modules vendor
 
 # ----------------------------------------------------------------------------
 # Stage 6: dev — local development image (bind-mount the source at runtime)
