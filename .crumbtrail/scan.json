@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "jobs": "php artisan queue:work --stop-when-empty --sleep=0 --queue=default,broadcasts,webhooks,social-linkedin,social-linkedin-page,social-x,social-tiktok,social-youtube,social-facebook,social-instagram,social-instagram-facebook,social-threads,social-pinterest,social-bluesky,social-mastodon,social-telegram,social-discord,social-google_business,analytics,media-imports,media-adoption,rss-feeds,inbox-outbound,inbox,wallet,posthog",
+  "jobs": "php artisan queue:work --stop-when-empty --sleep=0",
   "timers": "php artisan",
   "freshSecrets": [
     "REVERB_APP_SECRET"
