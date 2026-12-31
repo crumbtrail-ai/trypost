@@ -77,7 +77,7 @@ class BuildCalendarPageProps
                 ->where(fn (Builder $published): Builder => $published
                     ->whereIn('status', $sent)
                     ->whereNotNull('published_at')
-                    ->whereBetween('published_at', $range))
+                    ->whereBetween('published_at', [$rangeStart, $rangeEnd]))
                 ->orWhere(fn (Builder $planned): Builder => $planned
                     ->where(fn (Builder $unpublished): Builder => $unpublished->whereNotIn('status', $sent)->orWhereNull('published_at'))
                     ->whereBetween('scheduled_at', $range)))
