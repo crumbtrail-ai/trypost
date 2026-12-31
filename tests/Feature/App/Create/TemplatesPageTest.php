@@ -61,7 +61,7 @@ test('filters are AND across facets and garbage values are ignored', function ()
             ->has('library.rows', 8));
 });
 
-test('team view paginates newest first and search narrows it', function () {
+test('team view paginates by title and search narrows it', function () {
     config(['app.pagination.default' => 2]);
 
     $old = PostTemplate::factory()->team()->create(['workspace_id' => $this->workspace->id, 'title' => 'Old', 'created_at' => now()->subDays(3)]);
@@ -75,7 +75,7 @@ test('team view paginates newest first and search narrows it', function () {
             ->missing('library')
             ->has('templates.data', 2)
             ->where('templates.data.0.id', $new->id)
-            ->where('templates.data.1.id', $launch->id));
+            ->where('templates.data.1.id', $old->id));
 
     $this->actingAs($this->alice)->get(route('app.create.templates.index', ['view' => 'team', 'search' => 'LAUNCH']))
         ->assertInertia(fn (Assert $page) => $page

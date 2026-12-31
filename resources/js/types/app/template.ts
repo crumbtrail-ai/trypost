@@ -27,6 +27,7 @@ export interface PostTemplate {
     author: string | null;
     can_edit: boolean;
     can_change_visibility: boolean;
+    updated_at: string | null;
     created_at: string | null;
 }
 
