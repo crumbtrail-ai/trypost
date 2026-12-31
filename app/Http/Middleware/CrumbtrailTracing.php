@@ -18,6 +18,7 @@ use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Queue\Queue;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
 use PDO;
 use Throwable;
 
@@ -113,6 +114,10 @@ final class CrumbtrailTracing
         // A command that nobody's request started is named. Those that only run others are not. What it was called with is never
         // written, since a password may be in it: " ..." says that there was something.
         Event::listen(CommandStarting::class, function (CommandStarting $starts) {
+            self::rest($starts);
+            if ($starts->command === 'queue:work' && ! $starts->input->hasParameterOption('--queue') && CrumbtrailIdentity::onCopy()) {
+                self::everyQueue();
+            }
             if (self::$request === null && ! preg_match('/^(queue|horizon|schedule)\b/', (string) $starts->command)) {
                 $run = 't'.dechex(time()).'-'.getmypid().'.';   // when it began, and which one of those it is
                 $alone = trim((string) $starts->input, "' ") === $starts->command;
@@ -139,6 +144,7 @@ final class CrumbtrailTracing
         // its new rows get the same numbers in every run.
         if ($replayed) {
             DB::statement("select pg_logical_emit_message(false, 'crumbtrail:request', ?), set_config('crumbtrail.request', ?, false)", [$id, $id]);
+            config(['session.lottery' => [0, 100]]);   // which request clears away old sessions is left to chance
         }
         $response = $next($request);
         if ($id !== null && self::$queued !== []) {
@@ -166,6 +172,49 @@ final class CrumbtrailTracing
         });
 
         return true;
+    }
+
+    /**
+     * An image that holds all of an app starts its workers and its scheduler beside the web server. On a private copy a check runs the
+     * jobs of each request itself, right after it: these would take them away at moments of their own. They wait for as long as the
+     * copy is there, so that whatever watches over them starts no others.
+     */
+    private static function rest(CommandStarting $starts): void
+    {
+        if (! in_array('*workers', explode("\n", (string) getenv('CRUMBTRAIL_HOLD')), true) || ! CrumbtrailIdentity::onCopy()) {
+            return;
+        }
+        $command = (string) $starts->command;
+        if ($command === 'schedule:run') {
+            exit(0);   // a clock outside starts it again each minute
+        }
+        $ends = $starts->input->hasParameterOption(['--once', '--stop-when-empty']);
+        while (in_array($command, ['horizon', 'horizon:supervisor', 'horizon:work', 'queue:listen', 'schedule:work'], true) || ($command === 'queue:work' && ! $ends)) {
+            sleep(3600);
+        }
+    }
+
+    /**
+     * On a private copy one worker stands for all of the app's workers. Laravel has one that is told no queue work on the usual one
+     * alone; here it works on each queue that holds a job, and on each that Horizon is told of, since a job may queue another there.
+     */
+    private static function everyQueue(): void
+    {
+        try {
+            $name = config('queue.default');
+            $of = config("queue.connections.$name", []);
+            $usual = $of['queue'] ?? 'default';
+            $held = match ($of['driver'] ?? '') {
+                'redis' => array_map(fn ($key) => preg_match('/queues:(.+?)(:(delayed|reserved|notify))?$/D', (string) $key, $is) ? $is[1] : null, app('redis')->connection($of['connection'] ?? null)->keys('queues:*')),
+                'database' => DB::connection($of['connection'] ?? null)->table($of['table'] ?? 'jobs')->distinct()->pluck('queue')->all(),
+                default => [],
+            };
+            $horizon = collect([config('horizon.defaults', []), ...array_values(config('horizon.environments', []))])->flatMap(fn ($all) => array_column($all, 'queue'))->flatten()->all();
+            app('queue')->connection($name);   // made now, while its usual queue is the app's own: a job that names none goes there as ever
+            config(["queue.connections.$name.queue" => implode(',', array_unique(array_filter([$usual, ...$held, ...$horizon], 'is_string')))]);
+        } catch (Throwable $why) {
+            Log::warning('Crumbtrail: this copy works on the usual queue only: '.$why->getMessage());
+        }
     }
 
     /**
