@@ -28,7 +28,7 @@ class PostTemplateFactory extends Factory
             'visibility' => Visibility::Team,
             'emoji' => '📝',
             'title' => fake()->sentence(3),
-            'description' => fake()->sentence(),
+            'summary' => fake()->sentence(),
             'body' => '• '.fake()->sentence()."\n• ".fake()->sentence(),
         ];
     }

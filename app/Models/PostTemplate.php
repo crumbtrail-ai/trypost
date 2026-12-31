@@ -23,7 +23,7 @@ class PostTemplate extends Model
         'visibility',
         'emoji',
         'title',
-        'description',
+        'summary',
         'body',
     ];
 
@@ -77,7 +77,7 @@ class PostTemplate extends Model
     {
         return $query->when($search !== null && $search !== '', fn (Builder $builder) => $builder->where(fn (Builder $inner) => $inner
             ->whereLike('title', "%{$search}%")
-            ->orWhereLike('description', "%{$search}%")));
+            ->orWhereLike('summary', "%{$search}%")));
     }
 
     public function isEditableBy(User $user): bool

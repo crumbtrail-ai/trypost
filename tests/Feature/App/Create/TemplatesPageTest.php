@@ -87,9 +87,9 @@ test('team view paginates newest first and search narrows it', function () {
 });
 
 test('the user template search matches the title and description but not the body', function () {
-    $byTitle = PostTemplate::factory()->team()->create(['workspace_id' => $this->workspace->id, 'title' => 'Zebra tips', 'description' => 'x', 'body' => 'x']);
-    $byDescription = PostTemplate::factory()->team()->create(['workspace_id' => $this->workspace->id, 'title' => 'One', 'description' => 'About zebra', 'body' => 'x']);
-    PostTemplate::factory()->team()->create(['workspace_id' => $this->workspace->id, 'title' => 'Two', 'description' => 'x', 'body' => 'zebra only in the body']);
+    $byTitle = PostTemplate::factory()->team()->create(['workspace_id' => $this->workspace->id, 'title' => 'Zebra tips', 'summary' => 'x', 'body' => 'x']);
+    $byDescription = PostTemplate::factory()->team()->create(['workspace_id' => $this->workspace->id, 'title' => 'One', 'summary' => 'About zebra', 'body' => 'x']);
+    PostTemplate::factory()->team()->create(['workspace_id' => $this->workspace->id, 'title' => 'Two', 'summary' => 'x', 'body' => 'zebra only in the body']);
 
     $this->actingAs($this->alice)->get(route('app.create.templates.index', ['view' => 'team', 'search' => 'zebra']))
         ->assertInertia(fn (Assert $page) => $page

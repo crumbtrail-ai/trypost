@@ -24,7 +24,7 @@ class PostTemplateResource extends JsonResource
             'id' => $this->id,
             'emoji' => $this->emoji,
             'title' => $this->title,
-            'description' => $this->description,
+            'description' => $this->summary,
             'body' => $this->body,
             'visibility' => $this->visibility->value,
             'author' => $this->relationLoaded('user') ? $this->user?->name : null,
