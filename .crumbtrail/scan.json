@@ -4,5 +4,6 @@
   "timers": "php artisan",
   "freshSecrets": [
     "REVERB_APP_SECRET"
-  ]
+  ],
+  "port": 80
 }
