@@ -31,6 +31,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->append(\App\Http\Middleware\CrumbtrailIdentity::class);
+        $middleware->append(\App\Http\Middleware\CrumbtrailTracing::class);
         $middleware->encryptCookies(except: ['sidebar_state', ConfigureSubscriptionCheckout::AFFILIATE_REFERRAL_KEY]);
 
         $middleware->web(append: [
@@ -81,4 +83,6 @@ return Application::configure(basePath: dirname(__DIR__))
                 return response()->json(['message' => $e->getMessage()], 422);
             }
         });
-    })->create();
+    })
+    ->booted([\App\Http\Middleware\CrumbtrailTracing::class, 'listen'])
+    ->create();
