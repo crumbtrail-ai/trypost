@@ -216,6 +216,9 @@ class Handler(BaseHTTPRequestHandler):
             rec, key = d.get("record", {}), d.get("rkey") or tid()
             if len(rec.get("text", "")) > 600:
                 return self.send({"error": "InvalidRequest", "message": "Invalid app.bsky.feed.post record: Record/text must not be longer than 300 graphemes"}, 400)
+            if num("bad day" + rec.get("text", ""), 0, 30) == 0 and rec.get("text") not in S.setdefault("refused", []):   # now and then it fails the first time
+                S["refused"] = S["refused"][-200:] + [rec.get("text")]
+                return self.send({"error": "InternalServerError", "message": "Internal Server Error"}, 500)
             uri = f"at://{me}/{d.get('collection')}/{key}"
             cid = "bafyrei" + h(json.dumps(rec) + key, 52)
             S["records"][uri] = {"value": rec, "cid": cid, "at": time.time(), "indexedAt": now()}
@@ -301,7 +304,7 @@ class Handler(BaseHTTPRequestHandler):
                 if key and s.get("_key") == key:
                     return self.send(s)
             n = str(115000000000000000 + seq())
-            s = {"id": n, "_key": key, "uri": f"http://mastodon.outside/users/{who}/statuses/{n}", "url": f"http://mastodon.outside/@{who}/{n}", "created_at": now(), "content": "<p>" + text.replace("&", "&amp;").replace("<", "&lt;") + "</p>", "visibility": d.get("visibility") or "public", "spoiler_text": d.get("spoiler_text") or "", "in_reply_to_id": d.get("in_reply_to_id"), "media_attachments": [{"id": str(i), "type": "image", "url": f"http://mastodon.outside/media/{i}.png", "preview_url": f"http://mastodon.outside/media/{i}.png"} for i in (d.get("media_ids") or [])], "account": account, "replies_count": 0, "reblogs_count": num(n, 0, 9), "favourites_count": num(n + "f", 0, 30), "poll": None}
+            s = {"id": n, "_key": key, "uri": f"http://mastodon.outside/users/{who}/statuses/{n}", "url": f"http://mastodon.outside/@{who}/{n}", "created_at": now(), "content": "<p>" + text.replace("&", "&amp;").replace("<", "&lt;") + "</p>", "visibility": d.get("visibility") or "public", "spoiler_text": d.get("spoiler_text") or "", "in_reply_to_id": d.get("in_reply_to_id"), "media_attachments": [{"id": str(i), "type": "image", "url": f"http://mastodon.outside/media/{i}.png", "preview_url": f"http://mastodon.outside/media/{i}.png"} for i in (d.get("media_ids") or [])], "account": account, "replies_count": 0, "reblogs_count": num(n, 0, 9), "favourites_count": num(n + "f", 0, 30), "poll": {"id": n, "expires_at": now(86400), "expired": False, "multiple": bool(d["poll"].get("multiple")), "votes_count": 0, "voters_count": 0, "options": [{"title": o, "votes_count": 0} for o in d["poll"].get("options", [])]} if d.get("poll") else None}
             S["statuses"][n] = s
             DIRTY.set()
             return self.send(s)
@@ -423,6 +426,8 @@ class Handler(BaseHTTPRequestHandler):
         d = self.data
         path = re.sub(r"^/2", "", path)
         if path == "/tweets" and self.command == "POST":
+            if any(t["text"] == d.get("text") for t in S["tweets"].values()) or num("rule" + d.get("text", ""), 0, 14) == 0:
+                return self.send({"title": "Forbidden", "status": 403, "type": "about:blank", "detail": "You are not allowed to create a Tweet with duplicate content."}, 403)
             n = str(1990000000000000000 + seq())
             S["tweets"][n] = {"id": n, "text": d.get("text", ""), "created_at": now(), "author_id": "3301", "edit_history_tweet_ids": [n], "public_metrics": {"like_count": num(n, 0, 40), "reply_count": num(n + "r", 0, 6), "retweet_count": num(n + "t", 0, 9), "quote_count": 0, "bookmark_count": 1, "impression_count": num(n + "i", 50, 5000)}}
             DIRTY.set()
