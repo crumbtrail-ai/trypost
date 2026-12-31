@@ -6,6 +6,7 @@ namespace App\Actions\Repurpose;
 
 use App\Models\Repurpose;
 use App\Models\RepurposeItem;
+use App\Support\Pagination;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
@@ -19,6 +20,6 @@ class ListRepurposeItems
         return $repurpose->items()
             ->with('posts:id,repurpose_item_id,platform,publish_status')
             ->orderByDesc(DB::raw('coalesce(source_created_at, created_at)'))
-            ->paginate((int) config('app.pagination.default'), page: $page);
+            ->paginate(Pagination::perPage(), page: $page);
     }
 }

@@ -6,7 +6,6 @@ namespace App\Http\Controllers\App;
 
 use App\Actions\Webhook\CreateWebhook;
 use App\Actions\Webhook\DeleteWebhook;
-use App\Actions\Webhook\ListWebhookLogs;
 use App\Actions\Webhook\ReplayWebhookLog;
 use App\Actions\Webhook\RotateWebhookSecret;
 use App\Actions\Webhook\SendWebhookTest;
@@ -16,6 +15,7 @@ use App\Http\Requests\App\Webhook\UpdateWebhookRequest;
 use App\Models\Webhook;
 use App\Models\WebhookLog;
 use App\Services\WebhookService;
+use App\Support\Pagination;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -47,7 +47,7 @@ class WebhookController extends Controller
         return Inertia::render('app/webhooks/Show', [
             'webhook' => $webhook->makeVisible('signing_secret'),
             'logs' => Inertia::scroll(
-                fn () => ListWebhookLogs::execute($webhook)->paginate((int) config('app.pagination.default')),
+                fn () => $webhook->logs()->paginate(Pagination::perPage()),
             )->matchOn('data.id'),
         ]);
     }

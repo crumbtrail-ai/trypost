@@ -11,6 +11,7 @@ use App\Enums\Inbox\StatusFilter;
 use App\Models\InboxConversation;
 use App\Models\InboxMessage;
 use App\Models\Workspace;
+use App\Support\Pagination;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -78,7 +79,7 @@ class ListInboxMessages
 
         $before = $list->where(fn (Builder $query) => self::listedBefore($query, self::sortKeys($filters->sort, $root)))->count();
 
-        return intdiv($before, max(1, (int) config('app.pagination.default'))) + 1;
+        return intdiv($before, max(1, Pagination::perPage())) + 1;
     }
 
     /**

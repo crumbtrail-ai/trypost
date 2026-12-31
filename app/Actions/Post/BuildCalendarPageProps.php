@@ -12,6 +12,7 @@ use App\Http\Resources\App\SocialAccountResource;
 use App\Models\Post;
 use App\Models\SocialAccount;
 use App\Models\Workspace;
+use App\Support\Pagination;
 use App\Support\PublishFilters;
 use App\Support\Timezone;
 use Carbon\CarbonImmutable;
@@ -118,7 +119,7 @@ class BuildCalendarPageProps
                 ->whereNull('scheduled_at')
                 ->latest('created_at')
                 ->orderBy('id')
-                ->paginate((int) config('app.pagination.default'), ['*'], self::UNDATED_PAGE_NAME)
+                ->paginate(Pagination::perPage(), ['*'], self::UNDATED_PAGE_NAME)
                 ->through(fn (Post $post): array => PostCardResource::make($post)->resolve()))->matchOn('data.id');
         }
 

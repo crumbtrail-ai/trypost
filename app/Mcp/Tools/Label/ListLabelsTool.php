@@ -8,6 +8,7 @@ use App\Actions\Label\ListLabels;
 use App\Http\Resources\Api\LabelResource;
 use App\Mcp\Concerns\AuthorizesMcpTool;
 use App\Models\Workspace;
+use App\Support\Pagination;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -38,7 +39,7 @@ class ListLabelsTool extends Tool
             'page' => ['sometimes', 'integer', 'min:1'],
         ]);
 
-        $labels = ListLabels::execute($workspace)->paginate((int) config('app.pagination.default'), page: (int) data_get($validated, 'page', 1));
+        $labels = ListLabels::execute($workspace)->paginate(Pagination::perPage(), page: (int) data_get($validated, 'page', 1));
 
         return Response::structured([
             'labels' => LabelResource::collection($labels->items())->resolve(),

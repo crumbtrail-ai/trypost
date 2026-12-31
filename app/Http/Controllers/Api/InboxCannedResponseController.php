@@ -14,6 +14,7 @@ use App\Http\Requests\Api\Inbox\StoreInboxCannedResponseRequest;
 use App\Http\Requests\Api\Inbox\UpdateInboxCannedResponseRequest;
 use App\Http\Resources\Api\InboxCannedResponseResource;
 use App\Models\InboxCannedResponse;
+use App\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response as HttpResponse;
@@ -27,7 +28,7 @@ class InboxCannedResponseController extends Controller
         $search = $request->search();
 
         return InboxCannedResponseResource::collection(
-            ListInboxCannedResponses::execute($workspace, $search)->paginate((int) config('app.pagination.default'))
+            ListInboxCannedResponses::execute($workspace, $search)->paginate(Pagination::perPage())
         );
     }
 

@@ -8,6 +8,7 @@ use App\Enums\SocialAccount\Platform;
 use App\Enums\User\WeekStart;
 use App\Models\SocialAccount;
 use App\Models\Workspace;
+use App\Support\Pagination;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -55,7 +56,7 @@ class ListWorkspaceChannels
      */
     public static function page(Workspace $workspace, string $search, array $networks, WeekStart $weekStart): LengthAwarePaginator
     {
-        $page = self::query($workspace, $search, $networks)->paginate((int) config('app.pagination.default'));
+        $page = self::query($workspace, $search, $networks)->paginate(Pagination::perPage());
         $withGoal = $page->getCollection()->filter(fn (SocialAccount $account): bool => filled($account->posting_goal));
         $progress = BuildPostingGoalProgress::forChannels($withGoal, $weekStart);
 

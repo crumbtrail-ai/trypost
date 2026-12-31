@@ -7,6 +7,7 @@ namespace App\Actions\Repurpose;
 use App\Enums\Repurpose\ItemStatus;
 use App\Models\Repurpose;
 use App\Models\Workspace;
+use App\Support\Pagination;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class ListRepurposes
@@ -21,6 +22,6 @@ class ListRepurposes
             ->with('sourceAccount')
             ->withCount(['items as published_items_count' => fn ($query) => $query->where('status', ItemStatus::Published)])
             ->latest()
-            ->paginate((int) config('app.pagination.default'), page: $page);
+            ->paginate(Pagination::perPage(), page: $page);
     }
 }

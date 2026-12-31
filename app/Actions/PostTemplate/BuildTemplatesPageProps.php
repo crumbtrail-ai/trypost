@@ -14,6 +14,7 @@ use App\Http\Resources\App\PostTemplateResource;
 use App\Models\PostTemplate;
 use App\Models\User;
 use App\Models\Workspace;
+use App\Support\Pagination;
 use App\Support\TemplateLibrary;
 use BackedEnum;
 use Illuminate\Database\Eloquent\Builder;
@@ -65,7 +66,7 @@ class BuildTemplatesPageProps
             ->orderByDesc('id');
 
         $props['templates'] = Inertia::scroll(fn () => PostTemplateResource::collection(
-            $query->paginate((int) config('app.pagination.default'))
+            $query->paginate(Pagination::perPage())
         ))->matchOn('data.id');
 
         return $props;

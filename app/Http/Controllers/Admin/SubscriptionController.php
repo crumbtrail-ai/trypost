@@ -16,6 +16,7 @@ use App\Http\Requests\Admin\Subscription\IndexSubscriptionRequest;
 use App\Http\Resources\Admin\SubscriptionResource;
 use App\Support\Admin\Billing\StripeNetMrr;
 use App\Support\Admin\Billing\SubscriptionHistory;
+use App\Support\Pagination;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -39,7 +40,7 @@ class SubscriptionController extends Controller
                 'churn' => fn (): array => BuildSubscriptionChurn::execute($range, $this->history()),
             ]),
             'subscriptions' => Inertia::scroll(fn (): AnonymousResourceCollection => SubscriptionResource::collection(
-                ListSubscriptions::execute($request->status(), $request->validated('search'))->paginate((int) config('app.pagination.default')),
+                ListSubscriptions::execute($request->status(), $request->validated('search'))->paginate(Pagination::perPage()),
             ))->matchOn('data.id'),
             'statusCounts' => fn (): array => ListSubscriptions::statusCounts($request->validated('search')),
             'ranges' => DateRangePreset::admin(),

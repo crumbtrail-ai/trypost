@@ -19,6 +19,7 @@ use App\Mcp\Concerns\AuthorizesMcpTool;
 use App\Mcp\Concerns\RegistersWithRequiredFeature;
 use App\Models\Workspace;
 use App\Services\Inbox\InboxDrivers;
+use App\Support\Pagination;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
@@ -68,7 +69,7 @@ class ListInboxMessagesTool extends Tool
         );
 
         $messages = ListInboxMessages::execute($workspace, $filters)
-            ->paginate((int) config('app.pagination.default'), page: (int) data_get($validated, 'page', 1));
+            ->paginate(Pagination::perPage(), page: (int) data_get($validated, 'page', 1));
 
         return Response::structured([
             'messages' => InboxMessageResource::collection($messages->items())->resolve(),

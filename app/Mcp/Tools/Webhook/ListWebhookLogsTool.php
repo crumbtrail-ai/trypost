@@ -10,6 +10,7 @@ use App\Mcp\Concerns\AuthorizesMcpTool;
 use App\Mcp\Concerns\ResolvesWorkspaceWebhook;
 use App\Models\Webhook;
 use App\Models\Workspace;
+use App\Support\Pagination;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -53,7 +54,7 @@ class ListWebhookLogsTool extends Tool
         }
 
         $logs = ListWebhookLogs::execute($webhook)
-            ->paginate((int) config('app.pagination.default'), page: (int) data_get($validated, 'page', 1));
+            ->paginate(Pagination::perPage(), page: (int) data_get($validated, 'page', 1));
 
         return Response::structured([
             'logs' => WebhookLogResource::collection($logs->items())->resolve(),

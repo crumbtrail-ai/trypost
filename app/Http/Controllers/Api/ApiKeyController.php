@@ -8,6 +8,7 @@ use App\Actions\ApiKey\CreateApiKey;
 use App\Http\Requests\Api\ApiKey\StoreApiKeyRequest;
 use App\Http\Resources\Api\ApiKeyResource;
 use App\Models\AccessToken;
+use App\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -25,7 +26,7 @@ class ApiKeyController extends Controller
             ->personalAccessApiKey()
             ->latest()
             ->orderByDesc('id')
-            ->paginate((int) config('app.pagination.default'));
+            ->paginate(Pagination::perPage());
 
         return ApiKeyResource::collection($tokens);
     }

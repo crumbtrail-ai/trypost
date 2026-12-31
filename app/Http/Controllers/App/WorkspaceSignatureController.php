@@ -11,6 +11,7 @@ use App\Actions\Signature\UpdateSignature;
 use App\Http\Requests\App\Signature\StoreSignatureRequest;
 use App\Http\Requests\App\Signature\UpdateSignatureRequest;
 use App\Models\WorkspaceSignature;
+use App\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,7 +28,7 @@ class WorkspaceSignatureController extends Controller
         $this->authorize('createPost', $workspace);
 
         $signatures = ListSignatures::execute($workspace, $request->input('search'))
-            ->paginate(config('app.pagination.default'));
+            ->paginate(Pagination::perPage());
 
         return Inertia::render('app/signatures/Index', [
             'workspace' => $workspace,

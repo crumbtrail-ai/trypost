@@ -13,6 +13,7 @@ use App\Models\Post;
 use App\Models\SocialAccount;
 use App\Support\Analytics\ChannelMetrics;
 use App\Support\Analytics\EngagementRate;
+use App\Support\Pagination;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -33,7 +34,7 @@ class ListChannelPublicationPerformance
 
     public function handle(SocialAccount $channel, DateRange $range, string $sort, ?string $accountKey = null, ?PublicationFilter $filter = null, ?int $page = null): LengthAwarePaginator
     {
-        return $this->paginate($channel, $range, $sort, $accountKey, $filter, (int) config('app.pagination.default'), $page);
+        return $this->paginate($channel, $range, $sort, $accountKey, $filter, Pagination::perPage(), $page);
     }
 
     public function insightsPage(SocialAccount $channel, DateRange $range, string $sort, string $accountKey, PublicationFilter $filter, int $page): LengthAwarePaginator

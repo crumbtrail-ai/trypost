@@ -28,6 +28,7 @@ use App\Http\Resources\Api\PostResource;
 use App\Models\Media;
 use App\Models\Post;
 use App\Services\Post\MediaAttacher;
+use App\Support\Pagination;
 use App\Support\PostCompositionValidator;
 use App\Support\PostStatusRules;
 use App\Support\Requests\Post\PostMediaRequestRules;
@@ -54,7 +55,7 @@ class PostController extends Controller
             ->contentContains(data_get($filters, 'search'))
             ->with(['socialAccount', 'user', 'approvalRequestedBy', 'approver', 'labels'])
             ->latestScheduledFirst()
-            ->paginate((int) config('app.pagination.default'));
+            ->paginate(Pagination::perPage());
 
         return PostResource::collection($posts);
     }

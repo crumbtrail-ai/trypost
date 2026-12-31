@@ -18,6 +18,7 @@ use App\Http\Resources\Api\WebhookResource;
 use App\Models\Webhook;
 use App\Models\WebhookLog;
 use App\Services\WebhookService;
+use App\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -34,7 +35,7 @@ class WebhookController extends Controller
             ->where('workspace_id', $request->user()->currentWorkspace->id)
             ->orderByDesc('created_at')
             ->orderByDesc('id')
-            ->paginate((int) config('app.pagination.default'));
+            ->paginate(Pagination::perPage());
 
         return WebhookResource::collection($webhooks);
     }
@@ -105,7 +106,7 @@ class WebhookController extends Controller
         $this->authorize('view', $this->webhookInWorkspace($request, $webhook));
 
         $logs = ListWebhookLogs::execute($webhook)
-            ->paginate((int) config('app.pagination.default'));
+            ->paginate(Pagination::perPage());
 
         return WebhookLogResource::collection($logs);
     }

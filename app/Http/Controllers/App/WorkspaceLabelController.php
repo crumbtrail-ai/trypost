@@ -11,6 +11,7 @@ use App\Actions\Label\UpdateLabel;
 use App\Http\Requests\App\Label\StoreLabelRequest;
 use App\Http\Requests\App\Label\UpdateLabelRequest;
 use App\Models\WorkspaceLabel;
+use App\Support\Pagination;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -26,7 +27,7 @@ class WorkspaceLabelController extends Controller
 
         $labels = ListLabels::execute($workspace, $request->input('search'))
             ->withCount('posts')
-            ->paginate(config('app.pagination.default'));
+            ->paginate(Pagination::perPage());
 
         return Inertia::render('app/labels/Index', [
             'workspace' => $workspace,

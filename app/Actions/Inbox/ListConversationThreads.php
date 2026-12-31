@@ -6,6 +6,7 @@ namespace App\Actions\Inbox;
 
 use App\Models\InboxConversation;
 use App\Models\InboxMessage;
+use App\Support\Pagination;
 use Illuminate\Database\Eloquent\Builder;
 
 class ListConversationThreads
@@ -51,7 +52,7 @@ class ListConversationThreads
                 ->orWhere(fn (Builder $same) => $same->where('platform_created_at', $root->platform_created_at)->where('id', '>', $root->id)))
             ->count();
 
-        return intdiv($newer, max(1, (int) config('app.pagination.default'))) + 1;
+        return intdiv($newer, max(1, Pagination::perPage())) + 1;
     }
 
     public static function answeredCount(InboxConversation $conversation): int

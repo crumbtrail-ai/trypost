@@ -6,6 +6,7 @@ namespace App\Actions\Billing\Invoice;
 
 use App\Models\Account;
 use App\Models\Invoice;
+use App\Support\Pagination;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class ListAccountPayments
@@ -18,6 +19,6 @@ class ListAccountPayments
         return Invoice::query()
             ->whereBelongsTo($account)
             ->latestPaidFirst()
-            ->paginate((int) config('app.pagination.default'));
+            ->paginate(Pagination::perPage());
     }
 }

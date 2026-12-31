@@ -11,6 +11,7 @@ use App\Enums\Inbox\Sort;
 use App\Enums\Inbox\StatusFilter;
 use App\Models\InboxConversation;
 use App\Models\Workspace;
+use App\Support\Pagination;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -68,7 +69,7 @@ class ListInboxConversations
             return ListInboxPosts::paginate($workspace, $filters, $page);
         }
 
-        return self::execute($workspace, $filters, $kinds)->paginate((int) config('app.pagination.default'), page: $page);
+        return self::execute($workspace, $filters, $kinds)->paginate(Pagination::perPage(), page: $page);
     }
 
     /**

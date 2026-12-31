@@ -9,6 +9,7 @@ use App\Http\Resources\App\IdeaCardResource;
 use App\Http\Resources\App\IdeaStageResource;
 use App\Models\Idea;
 use App\Models\Workspace;
+use App\Support\Pagination;
 use Illuminate\Database\Eloquent\Builder;
 use Inertia\Inertia;
 
@@ -47,7 +48,7 @@ class BuildIdeasPageProps
 
         if ($isGallery) {
             $props['ideas'] = Inertia::scroll(fn () => IdeaCardResource::collection(
-                ListIdeas::query($workspace, $filters)->forCards()->paginate((int) config('app.pagination.default'))
+                ListIdeas::query($workspace, $filters)->forCards()->paginate(Pagination::perPage())
             ))->matchOn('data.id');
 
             return $props;

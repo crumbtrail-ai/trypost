@@ -11,6 +11,7 @@ use App\Models\RssFeed;
 use App\Models\RssFeedCollection;
 use App\Models\RssFeedItem;
 use App\Models\Workspace;
+use App\Support\Pagination;
 use App\Support\RssFeedUrl;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -44,7 +45,7 @@ class BuildRssFeedsPageProps
                     ->with('feed:id,title,custom_title,icon_url')
                     ->orderByDesc('published_at')
                     ->orderByDesc('id')
-                    ->paginate((int) config('app.pagination.default'))
+                    ->paginate(Pagination::perPage())
             ))->matchOn('data.id'),
             'last_refreshed_at' => fn () => self::lastRefreshedAt($scoped()),
             'refreshing' => fn () => $scoped()

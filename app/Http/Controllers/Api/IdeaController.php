@@ -17,6 +17,7 @@ use App\Http\Requests\Api\Idea\StoreIdeaRequest;
 use App\Http\Requests\Api\Idea\UpdateIdeaRequest;
 use App\Http\Resources\Api\IdeaResource;
 use App\Models\Idea;
+use App\Support\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -28,7 +29,7 @@ class IdeaController extends Controller
     {
         $ideas = ListIdeas::query($request->user()->currentWorkspace, $request->filters())
             ->with('labels')
-            ->paginate((int) config('app.pagination.default'));
+            ->paginate(Pagination::perPage());
 
         return IdeaResource::collection($ideas);
     }

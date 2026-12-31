@@ -17,6 +17,7 @@ use App\Models\Post;
 use App\Models\SocialAccount;
 use App\Models\User;
 use App\Models\Workspace;
+use App\Support\Pagination;
 use App\Support\PostStatusRules;
 use App\Support\PublishFilters;
 use App\Support\RequestIds;
@@ -328,14 +329,14 @@ class BuildPublishPageProps
             ->visiblePendingApprovalsFor($requester)
             ->orderBy('posts.scheduled_at')
             ->orderBy('posts.id')
-            ->limit((int) config('app.pagination.default'))
+            ->limit(Pagination::perPage())
             ->get();
 
         $publishing = $cards()
             ->publishing()
             ->orderBy('posts.scheduled_at')
             ->orderBy('posts.id')
-            ->limit((int) config('app.pagination.default'))
+            ->limit(Pagination::perPage())
             ->get();
 
         self::decorate($pending);
@@ -368,7 +369,7 @@ class BuildPublishPageProps
                 ->latestAttempt(),
         };
 
-        $paginator = $query->orderBy('posts.id')->paginate((int) config('app.pagination.default'));
+        $paginator = $query->orderBy('posts.id')->paginate(Pagination::perPage());
 
         self::decorate($paginator->getCollection());
 

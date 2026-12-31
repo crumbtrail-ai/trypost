@@ -8,6 +8,7 @@ use App\Dto\LibraryTemplate;
 use App\Models\PostTemplate;
 use App\Models\User;
 use App\Models\Workspace;
+use App\Support\Pagination;
 use App\Support\TemplateLibrary;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -19,7 +20,7 @@ class BuildTemplatePickerData
      */
     public static function execute(Workspace $workspace, User $user, ?string $search): array
     {
-        $cap = (int) config('app.pagination.default');
+        $cap = Pagination::perPage();
 
         $team = self::scoped(PostTemplate::query()->where('workspace_id', $workspace->id)->team(), $search, $cap);
         $personal = self::scoped(PostTemplate::query()->where('workspace_id', $workspace->id)->personalFor($user), $search, $cap);

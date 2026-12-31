@@ -12,6 +12,7 @@ use App\Models\InboxConversation;
 use App\Models\Post;
 use App\Models\Workspace;
 use App\Services\Inbox\InboxDrivers;
+use App\Support\Pagination;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -74,7 +75,7 @@ class ListInboxPosts
      */
     public static function paginate(Workspace $workspace, InboxFilters $filters, ?int $page): LengthAwarePaginator
     {
-        $rows = self::query($workspace, $filters)->paginate((int) config('app.pagination.default'), page: $page);
+        $rows = self::query($workspace, $filters)->paginate(Pagination::perPage(), page: $page);
         $conversations = self::loadConversations($rows->getCollection()->pluck('conversation_id')->filter()->values()->all());
         $posts = Post::query()
             ->whereKey($rows->getCollection()->pluck('post_id')->filter()->values()->all())

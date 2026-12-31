@@ -26,6 +26,7 @@ use App\Models\Workspace;
 use App\Services\Inbox\Contracts\DirectMessageDriver;
 use App\Services\Inbox\Contracts\InboxDriver;
 use App\Services\Inbox\InboxDrivers;
+use App\Support\Pagination;
 use Closure;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -233,7 +234,7 @@ class BuildInboxPageProps
     private static function conversationMessages(?InboxConversation $conversation, ?string $conversationAround): LengthAwarePaginator
     {
         if (blank($conversation) || ! $conversation->exists) {
-            return InboxMessage::query()->whereKey([])->paginate((int) config('app.pagination.default'), pageName: ListConversationThreads::PAGE_NAME);
+            return InboxMessage::query()->whereKey([])->paginate(Pagination::perPage(), pageName: ListConversationThreads::PAGE_NAME);
         }
 
         $page = null;
@@ -242,7 +243,7 @@ class BuildInboxPageProps
             $page = ListConversationThreads::pageOf($conversation, $conversationAround);
         }
 
-        return ListConversationThreads::execute($conversation)->paginate((int) config('app.pagination.default'), pageName: ListConversationThreads::PAGE_NAME, page: $page);
+        return ListConversationThreads::execute($conversation)->paginate(Pagination::perPage(), pageName: ListConversationThreads::PAGE_NAME, page: $page);
     }
 
     /**
@@ -259,7 +260,7 @@ class BuildInboxPageProps
             ->with('sentBy')
             ->orderByDesc('platform_created_at')
             ->orderByDesc('id')
-            ->paginate((int) config('app.pagination.default'), pageName: self::DIRECT_MESSAGES_PAGE_NAME)
+            ->paginate(Pagination::perPage(), pageName: self::DIRECT_MESSAGES_PAGE_NAME)
         ))->matchOn('data.id');
     }
 
@@ -270,7 +271,7 @@ class BuildInboxPageProps
         }
 
         return Inertia::scroll(fn () => InboxMessageResource::collection(
-            ListInboxMessages::execute($workspace, $filters)->paginate((int) config('app.pagination.default'), page: self::messagesPage($workspace, $filters, $listAround))
+            ListInboxMessages::execute($workspace, $filters)->paginate(Pagination::perPage(), page: self::messagesPage($workspace, $filters, $listAround))
         ))->matchOn('data.id');
     }
 
