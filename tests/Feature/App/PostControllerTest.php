@@ -512,7 +512,7 @@ test('store post creates one independent draft per selected account', function (
         expect($post->status)->toBe(PostStatus::Draft)
             ->and($post->content)->toBe('Shared caption')
             ->and($post->created_via)->toBe(CreatedVia::Web)
-            ->and($post->scheduled_at)->toBeNull()
+            ->and($post->scheduled_at->format('H:i'))->toBe('09:00')
             ->and($post->social_account_id)->not->toBeNull();
     }
 });

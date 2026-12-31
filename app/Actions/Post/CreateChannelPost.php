@@ -54,9 +54,7 @@ class CreateChannelPost
                 default => null,
             },
             'created_via' => $destination['created_via'] ?? null,
-            'scheduled_at' => ! $position instanceof QueuePosition && isset($destination['scheduled_at'])
-                ? Carbon::parse($destination['scheduled_at'])->utc()
-                : null,
+            'scheduled_at' => $position instanceof QueuePosition ? null : self::scheduledAt($status, data_get($destination, 'scheduled_at')),
             ...($pending ? PostApproval::transition(PostStatus::Draft, PostStatus::PendingApproval, $user, $position instanceof QueuePosition ? $position : null) : []),
             'social_account_id' => $account->id,
             'platform' => $account->platform,
@@ -84,6 +82,15 @@ class CreateChannelPost
         }
 
         return $post;
+    }
+
+    private static function scheduledAt(PostStatus $status, ?string $scheduledAt): ?Carbon
+    {
+        if (filled($scheduledAt)) {
+            return Carbon::parse($scheduledAt)->utc();
+        }
+
+        return $status === PostStatus::Draft ? Carbon::now('UTC')->setTime(9, 0) : null;
     }
 
     /**
