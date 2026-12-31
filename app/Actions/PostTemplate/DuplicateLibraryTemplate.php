@@ -21,7 +21,7 @@ class DuplicateLibraryTemplate
             'visibility' => $visibility,
             'emoji' => $template->emoji,
             'title' => Str::substr(__('create.templates.copy_suffix', ['title' => $template->title()]), 0, 120),
-            'description' => $template->description(),
+            'summary' => $template->description(),
             'body' => $template->body(),
         ]);
     }

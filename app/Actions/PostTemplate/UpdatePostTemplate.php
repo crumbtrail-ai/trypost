@@ -23,7 +23,13 @@ class UpdatePostTemplate
             ]);
         }
 
-        $template->update(array_intersect_key($data, array_flip(['visibility', 'emoji', 'title', 'description', 'body'])));
+        $changes = array_intersect_key($data, array_flip(['visibility', 'emoji', 'title', 'body']));
+
+        if (array_key_exists('description', $data)) {
+            $changes['summary'] = $data['description'];
+        }
+
+        $template->update($changes);
 
         return $template->refresh();
     }

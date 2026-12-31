@@ -21,7 +21,7 @@ class CreatePostTemplate
             'visibility' => data_get($data, 'visibility'),
             'emoji' => data_get($data, 'emoji'),
             'title' => data_get($data, 'title'),
-            'description' => data_get($data, 'description'),
+            'summary' => data_get($data, 'description'),
             'body' => data_get($data, 'body'),
         ]);
     }

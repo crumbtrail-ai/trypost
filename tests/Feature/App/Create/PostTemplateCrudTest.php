@@ -65,7 +65,7 @@ test('the creator updates every field including visibility', function () {
 
     expect($template->title)->toBe('Renamed')
         ->and($template->emoji)->toBe('🚀')
-        ->and($template->description)->toBe('Announce the launch.')
+        ->and($template->summary)->toBe('Announce the launch.')
         ->and($template->body)->toBe("• Hook\n• Proof")
         ->and($template->visibility)->toBe(Visibility::Team);
 });
@@ -128,7 +128,7 @@ test('duplicating a library template copies the strings of the actor locale', fu
     $copy = PostTemplate::query()->sole();
 
     expect($copy->title)->toBe("{$title} (cópia)")
-        ->and($copy->description)->toBe($description)
+        ->and($copy->summary)->toBe($description)
         ->and($copy->body)->toBe($body)
         ->and($copy->emoji)->toBe('🌱')
         ->and($copy->user_id)->toBe($user->id)
